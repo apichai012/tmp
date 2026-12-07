@@ -1,0 +1,2054 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>แบบจำลอง 3 มิติ โครงสร้างโซลาร์เซลล์ 650W × 6 แผง (สำหรับไร่อ้อย)</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dde3ec;
+      --ink: #0f172a;
+      --muted: #526075;
+      --brand: #0f766e;
+      --brand-hover: #0d635c;
+      --brand-soft: #e6f4f2;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Tahoma, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-rec {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid rgba(15, 118, 110, 0.25);
+    }
+
+    .header-subtitle {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .header-kpis {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      min-width: 105px;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .kpi-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 390px;
+        align-items: start;
+      }
+    }
+
+    /* 3D Viewport Card */
+    .viewport-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewport-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .cam-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cam-btn {
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cam-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .cam-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .cam-btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 480px;
+      background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 55%, #e7ecef 100%);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    @media (min-width: 1024px) {
+      .canvas-wrap {
+        height: 620px;
+      }
+    }
+
+    #scene-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #scene-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* 3D Floating Overlays */
+    .labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .pin-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+    }
+
+    .pin-label::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      transform: translateX(-50%);
+      border-width: 5px 5px 0 5px;
+      border-style: solid;
+      border-color: rgba(15, 23, 42, 0.86) transparent transparent transparent;
+    }
+
+    .pin-label strong {
+      color: #5eead4;
+      font-weight: 600;
+    }
+
+    .pin-label.warn strong {
+      color: #fcd34d;
+    }
+
+    .viewport-hud-bottom {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .gesture-hint {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      color: var(--ink);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .shading-alert {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      max-width: 340px;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: none;
+    }
+
+    .shading-alert.visible {
+      display: block;
+    }
+
+    /* Sidebar Controls & Specs */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0 0 12px 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Mode Selector Cards */
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      font: inherit;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mode-btn:hover {
+      border-color: #94a3b8;
+      background: var(--surface-alt);
+    }
+
+    .mode-btn.active {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .mode-btn-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .mode-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #fff;
+    }
+
+    .mode-tag.secondary {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .mode-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Sliders & Toggles */
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+
+    .control-header label {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .control-val {
+      font-weight: 700;
+      color: var(--brand);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brand);
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    .range-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    /* Spec Table */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .spec-table tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .spec-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .spec-table th {
+      text-align: left;
+      padding: 7px 4px 7px 0;
+      color: var(--muted);
+      font-weight: 500;
+      width: 44%;
+      vertical-align: top;
+    }
+
+    .spec-table td {
+      text-align: right;
+      padding: 7px 0 7px 4px;
+      color: var(--ink);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .safety-notes {
+      margin: 10px 0 0 0;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 0.77rem;
+      color: var(--muted);
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .safety-notes li strong {
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-title-group">
+        <h1 class="header-title">
+          แบบจำลอง 3 มิติ โครงสร้างแผงโซลาร์เซลล์ 650W × 6 แผง
+          <span class="badge-rec">สำหรับพื้นที่โล่ง / ไร่อ้อย</span>
+        </h1>
+        <p class="header-subtitle">
+          เปรียบเทียบสัดส่วนโครงสร้าง ความสูงต้นอ้อย (3.3 ม.) แนวกันไฟหินคลุก และรายละเอียดจุดยึดวิศวกรรมแบบรอบทิศทาง
+        </p>
+      </div>
+      <div class="header-kpis">
+        <div class="kpi-pill">
+          <span class="kpi-label">กำลังไฟฟ้ารวม</span>
+          <span class="kpi-val">3.90 kWp</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">ขนาดแผงต่อแผ่น</span>
+          <span class="kpi-val">1.30 × 2.38 ม.</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">มิติแผงรวม (กว้าง×ลึก)</span>
+          <span class="kpi-val" id="kpi-footprint">4.05 × 4.94 ม.</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-label">น้ำหนักรวมโครง+แผง</span>
+          <span class="kpi-val" id="kpi-weight">~295 กก.</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- 3D Viewport -->
+      <section class="viewport-card" aria-label="3D Structural Mockup">
+        <div class="viewport-toolbar">
+          <div class="cam-btn-group" role="group" aria-label="มุมกล้อง">
+            <button type="button" class="cam-btn active" data-cam="iso">มุมมอง 3 มิติ</button>
+            <button type="button" class="cam-btn" data-cam="front">ด้านหน้า (ทิศใต้)</button>
+            <button type="button" class="cam-btn" data-cam="side">ด้านข้าง (ดูมุมเอียง)</button>
+            <button type="button" class="cam-btn" data-cam="top">มุมสูง (แปลน)</button>
+            <button type="button" class="cam-btn" data-cam="under">ซูมโครงใต้แผง / หูช้าง</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvas-container">
+          <canvas id="scene-canvas"></canvas>
+          <div class="labels-layer" id="labels-layer"></div>
+          <div class="shading-alert" id="shading-alert">
+            ⚠️ <strong>ข้อควรระวัง:</strong> โครงเตี้ย (ต่ำกว่า 2.5 ม.) หากอยู่ใกล้ร่องอ้อยเกิน 5–6 เมตร ต้นอ้อยโตเต็มวัย (3.3 ม.) จะทอดเงาบังหน้าแผงทำให้ไฟตก ควรปลูกห่างหรือใช้ซุ้มยกสูง
+          </div>
+          <div class="viewport-hud-bottom">
+            <div class="gesture-hint">
+              ลากเมาส์/นิ้ว: หมุน 360° • คลิกขวา/2 นิ้ว: เลื่อน • ลูกกลิ้ง: ย่อ-ขยาย
+            </div>
+            <div class="legend-bar">
+              <span class="legend-item"><span class="swatch" style="background:#1e3a5f"></span>แผง 650W</span>
+              <span class="legend-item"><span class="swatch" style="background:#64748b"></span>เหล็กกัลวาไนซ์</span>
+              <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>ค้ำยันหูช้าง 45°</span>
+              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>ราง AL6005-T5</span>
+              <span class="legend-item"><span class="swatch" style="background:#dc2626"></span>เสาขาว-แดงกันรถไถชน</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Controls & Specs -->
+      <aside class="sidebar">
+        <div class="panel-card">
+          <h2 class="panel-title">1. เลือกรูปแบบโครงสร้าง</h2>
+          <div class="mode-list" id="mode-list">
+            <button type="button" class="mode-btn active" data-mode="canopy_2x3">
+              <div class="mode-btn-top">
+                <span>ซุ้มยกสูง 2×3 แผง (คร่อมบ่อบาดาล)</span>
+                <span class="mode-tag">แนะนำอันดับ 1</span>
+              </div>
+              <div class="mode-desc">พ้นเงาต้นอ้อย 100% ต้านลมบิดดีเยี่ยม ใช้ร่มเงาติดตู้ปั๊มน้ำ</div>
+            </button>
+
+            <button type="button" class="mode-btn" data-mode="low_2x3">
+              <div class="mode-btn-top">
+                <span>โครงเตี้ย 2×3 แผง (คันสระ / ลานโล่ง)</span>
+                <span class="mode-tag secondary">ประหยัดเหล็ก 35%</span>
+              </div>
+              <div class="mode-desc">จุดศูนย์ถ่วงต่ำ ล้างแผงง่าย ต้องไร้ต้นอ้อยในรัศมี 5–6 ม.</div>
+            </button>
+
+            <button type="button" class="mode-btn" data-mode="single_1x6">
+              <div class="mode-btn-top">
+                <span>แถวเดี่ยว 1×6 แผง (แนวยาว 8 เมตร)</span>
+                <span class="mode-tag secondary">6 เสาตอม่อ</span>
+              </div>
+              <div class="mode-desc">ประหยัดรางและจันทัน เหมาะกับแนวขอบแปลงยาวไม่มีรถไถเลี้ยว</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2 class="panel-title">2. ปรับระยะและจำลองหน้างาน</h2>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="slider-height">ความสูงขอบแผงด้านหน้า (ทิศใต้)</label>
+              <span class="control-val" id="val-height">2.80 ม.</span>
+            </div>
+            <input type="range" id="slider-height" min="2.50" max="3.20" step="0.05" value="2.80">
+            <div class="range-sub">
+              <span id="min-height-lbl">2.50 ม.</span>
+              <span id="back-height-lbl">ขอบหลังสูง: ~3.91 ม.</span>
+              <span id="max-height-lbl">3.20 ม.</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="slider-tilt">มุมเอียงแผง (หันทิศใต้)</label>
+              <span class="control-val" id="val-tilt">13°</span>
+            </div>
+            <input type="range" id="slider-tilt" min="10" max="15" step="1" value="13">
+            <div class="range-sub">
+              <span>10° (ต้านลมดี)</span>
+              <span>แนะนำในไทย 10°–15°</span>
+              <span>15° (น้ำไหลชะฝุ่นเร็ว)</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label for="slider-sun">จำลองเวลาแสงแดดและเงาบัง</label>
+              <span class="control-val" id="val-sun">10:30 น.</span>
+            </div>
+            <input type="range" id="slider-sun" min="8" max="16.5" step="0.5" value="10.5">
+            <div class="range-sub">
+              <span>08:00 น. (ทิศตะวันออก)</span>
+              <span>12:00 น.</span>
+              <span>16:30 น. (ทิศตะวันตก)</span>
+            </div>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span>แผงโปร่งแสง (ส่องดูแปและรางยึดด้านใต้)</span>
+              <input type="checkbox" id="chk-xray-panel">
+            </label>
+            <label class="toggle-row">
+              <span>แสดงไร่อ้อยรอบข้าง (สูง 3.3 ม.) &amp; แนวกันไฟ</span>
+              <input type="checkbox" id="chk-cane" checked>
+            </label>
+            <label class="toggle-row">
+              <span>X-Ray พื้นดินดูฐานรากตอม่อ &amp; แท่งกราวด์</span>
+              <input type="checkbox" id="chk-footing">
+            </label>
+            <label class="toggle-row">
+              <span>แสดงป้ายกำกับสเปกบนโมเดล 3D</span>
+              <input type="checkbox" id="chk-labels" checked>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2 class="panel-title">3. สเปกโครงสร้างตามแบบที่เลือก</h2>
+          <table class="spec-table">
+            <tbody>
+              <tr>
+                <th>การจัดเรียงแผง</th>
+                <td id="spec-layout">แนวตั้ง 2×3 (เว้นช่องกลาง 18 ซม.)</td>
+              </tr>
+              <tr>
+                <th>ฐานรากและตอม่อ</th>
+                <td id="spec-footing">4 หลุม (0.6×0.6 ม. ลึก 0.9 ม.) ตอม่อสูงพ้นดิน 30 ซม. + J-Bolt M16</td>
+              </tr>
+              <tr>
+                <th>เสาหลัก (ชุบกัลวาไนซ์)</th>
+                <td id="spec-col">เหล็กกล่อง 4"×4" หนา 3.2 มม. (ระยะเสา 3.00×3.50 ม.)</td>
+              </tr>
+              <tr>
+                <th>ค้ำยันกันบิดโยก</th>
+                <td id="spec-brace">หูช้าง 45° เหล็ก 3"×1.5" หนา 2.3 มม. (แขนยาว 0.75 ม. ทุกมุม)</td>
+              </tr>
+              <tr>
+                <th>อะเส &amp; จันทัน</th>
+                <td id="spec-beam">อะเส 5"×2" (3.2 มม.) / จันทัน 4"×2" (2.3 มม.) ทุกระยะ 1.0 ม.</td>
+              </tr>
+              <tr>
+                <th>แปรับราง &amp; รางยึด</th>
+                <td id="spec-purlin">แป 3"×1.5" (2.0 มม.) 4 เส้น + รางอะลูมิเนียม AL6005-T5</td>
+              </tr>
+              <tr>
+                <th>ระยะจับยึดแผง 650W</th>
+                <td>ห่างขอบสั้น 50 ซม. (Clamping Zone) น็อต SUS304</td>
+              </tr>
+            </tbody>
+          </table>
+          <ul class="safety-notes">
+            <li><strong>แนวกันไฟหินคลุก:</strong> โรยหินคลุกรอบโคนเสา 2.5–3.0 ม. กันไฟลามจากใบอ้อย</li>
+            <li><strong>ป้องกันฟ้าผ่า:</strong> ตอกแท่งกราวด์ทองแดง 2.4 ม. เชื่อมรางแผง-โครงเหล็ก พร้อมติด SPD ในตู้</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Engineering Constants (Meters) ---
+      const PANEL_W = 1.30;      // 650W standard width
+      const PANEL_L = 2.38;      // 650W standard length
+      const PANEL_T = 0.035;     // 35 mm frame thickness
+      const GAP_MID = 0.02;      // 2 cm Mid-clamp gap
+      const GAP_CLEAN = 0.18;    // 18 cm central cleaning gap for 2x3
+      const CLAMP_INSET = 0.50;  // 50 cm from short edge (45-55 cm zone)
+
+      const PRESETS = {
+        canopy_2x3: {
+          name: 'ซุ้มยกสูง 2×3 แผง',
+          rows: 2,
+          cols: 3,
+          minH: 2.50,
+          maxH: 3.20,
+          defaultH: 2.80,
+          spanX: 3.00,
+          spanZ: 3.50,
+          colCountX: 2,
+          colSize: 0.10,       // 4"x4"
+          beamH: 0.125,        // 5"x2"
+          beamW: 0.050,
+          rafterH: 0.100,      // 4"x2"
+          rafterW: 0.050,
+          rafterSpacing: 1.00,
+          purlinH: 0.075,      // 3"x1.5"
+          purlinW: 0.038,
+          kneeArm: 0.75,
+          footingW: 0.60,
+          footingD: 0.90,
+          weightKg: 295,
+          hasBorewell: true,
+          specs: {
+            layout: 'แนวตั้ง 2×3 (เว้นช่องกลางล้างแผง 18 ซม.)',
+            footing: '4 หลุม (0.6×0.6 ม. ลึก 0.9 ม.) ตอม่อพ้นดิน 30 ซม. + J-Bolt M16',
+            col: 'เหล็กกล่อง 4"×4" หนา 3.2 มม. (ระยะเสา 3.00 × 3.50 ม.)',
+            brace: 'หูช้าง 45° เหล็ก 3"×1.5" หนา 2.3 มม. (แขนยาว 0.75 ม. ครบ 4 มุม)',
+            beam: 'อะเส 5"×2" (3.2 มม.) / จันทัน 4"×2" (2.3 มม.) 6 เส้น ทุกระยะ ~1.0 ม.',
+            purlin: 'แป 3"×1.5" (2.0 มม.) 4 เส้น + รางอะลูมิเนียม AL6005-T5'
+          }
+        },
+        low_2x3: {
+          name: 'โครงเตี้ย 2×3 แผง',
+          rows: 2,
+          cols: 3,
+          minH: 0.90,
+          maxH: 1.40,
+          defaultH: 1.10,
+          spanX: 3.00,
+          spanZ: 3.50,
+          colCountX: 2,
+          colSize: 0.10,
+          beamH: 0.100,
+          beamW: 0.050,
+          rafterH: 0.100,
+          rafterW: 0.050,
+          rafterSpacing: 1.00,
+          purlinH: 0.075,
+          purlinW: 0.038,
+          kneeArm: 0.45,
+          footingW: 0.50,
+          footingD: 0.75,
+          weightKg: 275,
+          hasBorewell: false,
+          specs: {
+            layout: 'แนวตั้ง 2×3 ทรงเตี้ย (เว้นช่องกลาง 18 ซม.)',
+            footing: '4 หลุม (0.5×0.5 ม. ลึก 0.75 ม.) ตอม่อพ้นดิน 25–30 ซม. + J-Bolt M16',
+            col: 'เหล็กกล่อง 4"×4" หนา 2.3–3.2 มม. (ระยะเสา 3.00 × 3.50 ม.)',
+            brace: 'ค้ำยันทแยงมุม เหล็กกล่อง 2"×2" หนา 2.0 มม.',
+            beam: 'อะเส 4"×2" (2.3 มม.) / จันทัน 4"×2" (2.3 มม.) ทุกระยะ 1.0 ม.',
+            purlin: 'แป 3"×1.5" (2.0 มม.) 4 เส้น + รางอะลูมิเนียม AL6005-T5'
+          }
+        },
+        single_1x6: {
+          name: 'แถวเดี่ยว 1×6 แผง',
+          rows: 1,
+          cols: 6,
+          minH: 1.00,
+          maxH: 1.60,
+          defaultH: 1.30,
+          spanX: 7.00, // 3 columns spaced 3.50m apart (-3.5, 0, +3.5)
+          spanZ: 1.80,
+          colCountX: 3,
+          colSize: 0.10,
+          beamH: 0.100,
+          beamW: 0.050,
+          rafterH: 0.100,
+          rafterW: 0.050,
+          rafterSpacing: 3.50,
+          purlinH: 0.100,
+          purlinW: 0.050,
+          kneeArm: 0.45,
+          footingW: 0.50,
+          footingD: 0.75,
+          weightKg: 280,
+          hasBorewell: false,
+          specs: {
+            layout: 'แถวเดี่ยวแนวตั้ง 1×6 (ยาว 8.00 ม. × กว้าง 2.45 ม.)',
+            footing: '6 หลุม (เสาหน้า 3 หลัง 3 ห่างช่วงละ 3.50 ม.) ลึก 0.75 ม. + J-Bolt M16',
+            col: 'เหล็กกล่อง 4"×4" หนา 2.3–3.2 มม. จำนวน 6 ต้น',
+            brace: 'ค้ำยันกันโยก เหล็กกล่อง 2"×2" หนา 2.0 มม. ยึดทแยงคู่หลังและใต้คาน',
+            beam: 'จันทันเอียง 4"×2" หนา 2.3 มม. ยาว 2.50 ม. พาดหัวเสา 3 ชุด',
+            purlin: 'แปตัว C 100×50×20 (2.3 มม.) ยาว 8.00 ม. 2 เส้น + ราง AL6005-T5'
+          }
+        }
+      };
+
+      // State
+      const state = {
+        mode: 'canopy_2x3',
+        frontHeight: 2.80,
+        tiltDeg: 13,
+        sunHour: 10.5,
+        xrayPanel: false,
+        showCane: true,
+        showFooting: false,
+        showLabels: true
+      };
+
+      // DOM Elements
+      const canvas = document.getElementById('scene-canvas');
+      const container = document.getElementById('canvas-container');
+      const labelsLayer = document.getElementById('labels-layer');
+      const shadingAlert = document.getElementById('shading-alert');
+      const sliderHeight = document.getElementById('slider-height');
+      const sliderTilt = document.getElementById('slider-tilt');
+      const sliderSun = document.getElementById('slider-sun');
+      const valHeight = document.getElementById('val-height');
+      const valTilt = document.getElementById('val-tilt');
+      const valSun = document.getElementById('val-sun');
+      const minHeightLbl = document.getElementById('min-height-lbl');
+      const maxHeightLbl = document.getElementById('max-height-lbl');
+      const backHeightLbl = document.getElementById('back-height-lbl');
+      const kpiFootprint = document.getElementById('kpi-footprint');
+      const kpiWeight = document.getElementById('kpi-weight');
+
+      // Check Three.js availability
+      if (typeof THREE === 'undefined') {
+        container.innerHTML = '<div style="padding:32px;text-align:center;color:#334155;">ไม่สามารถโหลดเอนจิน 3 มิติได้ในขณะนี้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้าอีกครั้ง</div>';
+        return;
+      }
+
+      // --- Setup Three.js Renderer, Scene & Camera ---
+      const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      if ('outputColorSpace' in renderer) {
+        renderer.outputColorSpace = 'srgb';
+      } else if (THREE.sRGBEncoding) {
+        renderer.outputEncoding = THREE.sRGBEncoding;
+      }
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xdce8f5);
+      scene.fog = new THREE.Fog(0xdce8f5, 24, 58);
+
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
+
+      // Orbit Camera Controller (Self-contained, smooth damping)
+      const camCtrl = {
+        target: new THREE.Vector3(0, 1.8, 0),
+        goalTarget: new THREE.Vector3(0, 1.8, 0),
+        theta: 0.68,     // Azimuth rad (0 = looking from +Z South towards North)
+        phi: 1.12,       // Polar rad from +Y
+        radius: 11.2,
+        goalTheta: 0.68,
+        goalPhi: 1.12,
+        goalRadius: 11.2,
+        isDragging: false,
+        dragMode: 'orbit',
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0
+      };
+
+      function updateCameraTransform() {
+        camCtrl.theta += (camCtrl.goalTheta - camCtrl.theta) * 0.16;
+        camCtrl.phi += (camCtrl.goalPhi - camCtrl.phi) * 0.16;
+        camCtrl.radius += (camCtrl.goalRadius - camCtrl.radius) * 0.16;
+        camCtrl.target.lerp(camCtrl.goalTarget, 0.16);
+
+        const sinPhi = Math.sin(camCtrl.phi);
+        camera.position.set(
+          camCtrl.target.x + camCtrl.radius * sinPhi * Math.sin(camCtrl.theta),
+          camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi),
+          camCtrl.target.z + camCtrl.radius * sinPhi * Math.cos(camCtrl.theta)
+        );
+        camera.lookAt(camCtrl.target);
+      }
+
+      // Pointer & Touch Events
+      canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      canvas.addEventListener('mousedown', function (e) {
+        camCtrl.isDragging = true;
+        camCtrl.dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+        clearActiveCamBtn();
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (!camCtrl.isDragging) return;
+        const dx = e.clientX - camCtrl.lastX;
+        const dy = e.clientY - camCtrl.lastY;
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+
+        if (camCtrl.dragMode === 'orbit') {
+          camCtrl.goalTheta -= dx * 0.007;
+          const maxPhi = state.showFooting ? 1.65 : 1.50;
+          camCtrl.goalPhi = Math.max(0.12, Math.min(maxPhi, camCtrl.goalPhi - dy * 0.006));
+        } else {
+          panCamera(dx, dy);
+        }
+      });
+
+      window.addEventListener('mouseup', function () {
+        camCtrl.isDragging = false;
+      });
+
+      canvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        camCtrl.goalRadius = Math.max(2.8, Math.min(26, camCtrl.goalRadius + e.deltaY * 0.008));
+      }, { passive: false });
+
+      // Touch gestures
+      canvas.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 1) {
+          camCtrl.isDragging = true;
+          camCtrl.dragMode = 'orbit';
+          camCtrl.lastX = e.touches[0].clientX;
+          camCtrl.lastY = e.touches[0].clientY;
+          clearActiveCamBtn();
+        } else if (e.touches.length === 2) {
+          camCtrl.dragMode = 'pinch';
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          camCtrl.pinchDist = Math.hypot(dx, dy);
+          camCtrl.lastX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          camCtrl.lastY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', function (e) {
+        e.preventDefault();
+        if (e.touches.length === 1 && camCtrl.dragMode === 'orbit') {
+          const dx = e.touches[0].clientX - camCtrl.lastX;
+          const dy = e.touches[0].clientY - camCtrl.lastY;
+          camCtrl.lastX = e.touches[0].clientX;
+          camCtrl.lastY = e.touches[0].clientY;
+          camCtrl.goalTheta -= dx * 0.007;
+          const maxPhi = state.showFooting ? 1.65 : 1.50;
+          camCtrl.goalPhi = Math.max(0.12, Math.min(maxPhi, camCtrl.goalPhi - dy * 0.006));
+        } else if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          const deltaDist = camCtrl.pinchDist - dist;
+          camCtrl.pinchDist = dist;
+          camCtrl.goalRadius = Math.max(2.8, Math.min(26, camCtrl.goalRadius + deltaDist * 0.03));
+
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+          panCamera(midX - camCtrl.lastX, midY - camCtrl.lastY);
+          camCtrl.lastX = midX;
+          camCtrl.lastY = midY;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', function () {
+        camCtrl.isDragging = false;
+      });
+
+      function panCamera(dx, dy) {
+        const panScale = camCtrl.radius * 0.0014;
+        const right = new THREE.Vector3();
+        const up = new THREE.Vector3();
+        camera.matrix.extractBasis(right, up, new THREE.Vector3());
+        camCtrl.goalTarget.addScaledVector(right, -dx * panScale);
+        camCtrl.goalTarget.addScaledVector(up, dy * panScale);
+        camCtrl.goalTarget.y = Math.max(-0.8, Math.min(4.5, camCtrl.goalTarget.y));
+      }
+
+      // --- Lighting ---
+      const hemiLight = new THREE.HemisphereLight(0xf0f7ff, 0x8d7b68, 0.72);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 1;
+      sunLight.shadow.camera.far = 45;
+      const dCam = 13;
+      sunLight.shadow.camera.left = -dCam;
+      sunLight.shadow.camera.right = dCam;
+      sunLight.shadow.camera.top = dCam;
+      sunLight.shadow.camera.bottom = -dCam;
+      sunLight.shadow.bias = -0.0005;
+      scene.add(sunLight);
+
+      const sunSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xfde047 })
+      );
+      scene.add(sunSphere);
+
+      function updateSunPosition() {
+        // Hour 8.0 -> East (+X), 12.0 -> South (+Z high), 16.5 -> West (-X)
+        const t = (state.sunHour - 12.0) / 5.5; // -0.72 to +0.82
+        const az = -t * 1.28; // +X at morning, -X at afternoon
+        const elev = Math.cos(t * 1.15) * 1.18 + 0.12; // rad elevation
+        const dist = 19;
+        const y = Math.sin(elev) * dist;
+        const horiz = Math.cos(elev) * dist;
+        // In Thailand, sun transits slightly South (+Z)
+        const x = Math.sin(az) * horiz;
+        const z = Math.cos(az) * horiz * 0.65 + 4.2;
+        sunLight.position.set(x, y, z);
+        sunSphere.position.set(x * 0.85, y * 0.85, z * 0.85);
+      }
+
+      // --- Procedural Textures & Shared Materials ---
+      function createSolarCellTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+
+        // Backsheet / dark base
+        ctx.fillStyle = '#0f2442';
+        ctx.fillRect(0, 0, 256, 512);
+
+        // 6x22 Half-cut monocrystalline cells
+        const cols = 6;
+        const rows = 22;
+        const padX = 8;
+        const padY = 10;
+        const midSplit = 6;
+        const cellW = (256 - padX * 2 - (cols - 1) * 3) / cols;
+        const cellH = (512 - padY * 2 - midSplit - (rows - 2) * 2.5) / rows;
+
+        for (let r = 0; r < rows; r++) {
+          const extraY = r >= rows / 2 ? midSplit : 0;
+          const cy = padY + r * (cellH + 2.5) + extraY;
+          for (let col = 0; col < cols; col++) {
+            const cx = padX + col * (cellW + 3);
+            const grad = ctx.createLinearGradient(cx, cy, cx + cellW, cy + cellH);
+            grad.addColorStop(0, '#132f5c');
+            grad.addColorStop(0.5, '#1b4079');
+            grad.addColorStop(1, '#0e2547');
+            ctx.fillStyle = grad;
+            ctx.fillRect(cx, cy, cellW, cellH);
+
+            // Fine multi-busbar lines
+            ctx.fillStyle = 'rgba(203, 213, 225, 0.28)';
+            for (let b = 1; b <= 3; b++) {
+              ctx.fillRect(cx + (cellW * b) / 4, cy, 0.8, cellH);
+            }
+          }
+        }
+
+        // Center split busbar ribbon
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+        ctx.fillRect(padX, 256 - 1.5, 256 - padX * 2, 2.5);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      function createSafetyStripeTexture() {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+        const stripes = 8;
+        const h = 256 / stripes;
+        for (let i = 0; i < stripes; i++) {
+          ctx.fillStyle = i % 2 === 0 ? '#dc2626' : '#f8fafc';
+          ctx.fillRect(0, i * h, 64, h);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        return tex;
+      }
+
+      const solarTex = createSolarCellTexture();
+      const stripeTex = createSafetyStripeTexture();
+
+      const mats = {
+        soil: new THREE.MeshLambertMaterial({ color: 0xc2aa8e }),
+        gravel: new THREE.MeshLambertMaterial({ color: 0x9ca3af }),
+        concrete: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85, metalness: 0.05 }),
+        galvSteel: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.38, metalness: 0.62 }),
+        beamSteel: new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.42, metalness: 0.58 }),
+        braceSteel: new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4, metalness: 0.45 }),
+        purlinSteel: new THREE.MeshStandardMaterial({ color: 0x78879b, roughness: 0.36, metalness: 0.65 }),
+        aluRail: new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.28, metalness: 0.72 }),
+        aluFrame: new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.32, metalness: 0.75 }),
+        basePlate: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.7 }),
+        stripe: new THREE.MeshStandardMaterial({ map: stripeTex, roughness: 0.5 }),
+        panelFace: new THREE.MeshStandardMaterial({
+          map: solarTex,
+          roughness: 0.18,
+          metalness: 0.25,
+          transparent: false,
+          opacity: 1.0
+        }),
+        panelBack: new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0,
+          roughness: 0.6,
+          transparent: false,
+          opacity: 1.0
+        }),
+        copper: new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.3, metalness: 0.85 }),
+        earthWire: new THREE.MeshBasicMaterial({ color: 0x16a34a }),
+        waterPipe: new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 }),
+        cabinet: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.3 }),
+        caneStalk: new THREE.MeshLambertMaterial({ color: 0x65a30d }),
+        caneLeaf: new THREE.MeshLambertMaterial({ color: 0x4d7c0f, side: THREE.DoubleSide }),
+        furrow: new THREE.MeshLambertMaterial({ color: 0xa68a6d }),
+        human: new THREE.MeshLambertMaterial({ color: 0x0f766e }),
+        edgeLine: new THREE.LineBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.26 })
+      };
+
+      // --- Static Ground & Compass ---
+      const envGroup = new THREE.Group();
+      scene.add(envGroup);
+
+      const soilPlane = new THREE.Mesh(new THREE.PlaneGeometry(54, 54), mats.soil);
+      soilPlane.rotation.x = -Math.PI / 2;
+      soilPlane.receiveShadow = true;
+      envGroup.add(soilPlane);
+
+      const gridHelper = new THREE.GridHelper(24, 24, 0x78716c, 0xa8a29e);
+      gridHelper.position.y = 0.005;
+      gridHelper.material.transparent = true;
+      gridHelper.material.opacity = 0.35;
+      envGroup.add(gridHelper);
+
+      // Compass Marker on ground (+Z = South)
+      function createCompassBadge(text, x, z, bgCol) {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 96;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = bgCol;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(8, 8, 240, 80, 18) : ctx.rect(8, 8, 240, 80);
+        ctx.fill();
+        ctx.font = 'bold 34px sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 128, 48);
+
+        const tex = new THREE.CanvasTexture(c);
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.5, 0.56),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+        );
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, 0.04, z);
+        envGroup.add(m);
+      }
+
+      createCompassBadge('ทิศใต้ (S) • รับแดด', 0, 5.4, 'rgba(15, 118, 110, 0.9)');
+      createCompassBadge('ทิศเหนือ (N)', 0, -5.4, 'rgba(51, 65, 85, 0.82)');
+      createCompassBadge('ตะวันออก (E)', 6.6, 0, 'rgba(71, 85, 105, 0.78)');
+      createCompassBadge('ตะวันตก (W)', -6.6, 0, 'rgba(71, 85, 105, 0.78)');
+
+      // Dynamic Groups
+      const structureGroup = new THREE.Group();
+      scene.add(structureGroup);
+
+      const caneGroup = new THREE.Group();
+      scene.add(caneGroup);
+
+      let activePins = [];
+
+      // --- Geometry Helpers ---
+      function addBoxWithEdges(parent, sx, sy, sz, mat, pos, basisMatrix, castShadow = true) {
+        const geom = new THREE.BoxGeometry(sx, sy, sz);
+        const mesh = new THREE.Mesh(geom, mat);
+        if (basisMatrix) {
+          mesh.quaternion.setFromRotationMatrix(basisMatrix);
+        }
+        mesh.position.copy(pos);
+        mesh.castShadow = castShadow;
+        mesh.receiveShadow = true;
+
+        const edges = new THREE.EdgesGeometry(geom);
+        const line = new THREE.LineSegments(edges, mats.edgeLine);
+        mesh.add(line);
+
+        parent.add(mesh);
+        return mesh;
+      }
+
+      function addBeamBetweenPoints(parent, p1, p2, w, h, mat) {
+        const dir = p2.clone().sub(p1);
+        const len = dir.length();
+        if (len < 0.01) return;
+        const zAxis = dir.clone().normalize();
+        let refUp = new THREE.Vector3(0, 1, 0);
+        if (Math.abs(zAxis.dot(refUp)) > 0.98) {
+          refUp.set(0, 0, 1);
+        }
+        const xAxis = new THREE.Vector3().crossVectors(refUp, zAxis).normalize();
+        const yAxis = new THREE.Vector3().crossVectors(zAxis, xAxis).normalize();
+        const m = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+        const mid = p1.clone().add(p2).multiplyScalar(0.5);
+        return addBoxWithEdges(parent, w, h, len, mat, mid, m, true);
+      }
+
+      function clearGroup(group) {
+        while (group.children.length > 0) {
+          const obj = group.children[0];
+          group.remove(obj);
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.children) {
+            obj.children.forEach(function (c) {
+              if (c.geometry) c.geometry.dispose();
+            });
+          }
+        }
+      }
+
+      // --- Build Sugarcane Field Surroundings ---
+      function buildSugarcaneField(preset) {
+        clearGroup(caneGroup);
+        if (!state.showCane) return;
+
+        // Gravel firebreak pad around structure (2.5m margin beyond columns)
+        const padW = preset.spanX + 5.0;
+        const padD = preset.spanZ + 5.0;
+        const gravelGeom = new THREE.BoxGeometry(padW, 0.03, padD);
+        const gravelPad = new THREE.Mesh(gravelGeom, mats.gravel);
+        gravelPad.position.set(0, 0.015, 0);
+        gravelPad.receiveShadow = true;
+        gravelPad.add(new THREE.LineSegments(new THREE.EdgesGeometry(gravelGeom), mats.edgeLine));
+        caneGroup.add(gravelPad);
+
+        // Sugarcane rows around the firebreak pad (East, West, North, and South border)
+        const stalkGeo = new THREE.CylinderGeometry(0.022, 0.028, 3.15, 5);
+        const leafGeo = new THREE.PlaneGeometry(0.12, 1.05);
+
+        function addCaneClump(x, z, seed) {
+          const clump = new THREE.Group();
+          clump.position.set(x, 0, z);
+
+          // 3 stalks per clump
+          for (let s = 0; s < 3; s++) {
+            const hScale = 0.92 + ((seed * 17 + s * 7) % 20) * 0.01;
+            const stalk = new THREE.Mesh(stalkGeo, mats.caneStalk);
+            stalk.scale.set(1, hScale, 1);
+            const ox = (s - 1) * 0.09;
+            const oz = ((s % 2) - 0.5) * 0.08;
+            stalk.position.set(ox, 1.57 * hScale, oz);
+            stalk.rotation.z = (s - 1) * 0.04;
+            stalk.castShadow = true;
+            clump.add(stalk);
+
+            // Crown arching leaves reaching ~3.30 - 3.45 m
+            for (let l = 0; l < 4; l++) {
+              const leaf = new THREE.Mesh(leafGeo, mats.caneLeaf);
+              const ang = (l * Math.PI) / 2 + s * 0.5;
+              leaf.position.set(
+                ox + Math.cos(ang) * 0.24,
+                3.05 * hScale,
+                oz + Math.sin(ang) * 0.24
+              );
+              leaf.rotation.y = -ang + Math.PI / 2;
+              leaf.rotation.x = 0.65;
+              leaf.castShadow = true;
+              clump.add(leaf);
+            }
+          }
+          caneGroup.add(clump);
+        }
+
+        const halfPadX = padW * 0.5 + 0.55;
+        const halfPadZ = padD * 0.5 + 0.55;
+
+        // East & West sugarcane ridges
+        const ridgeXs = [-halfPadX - 1.3, -halfPadX, halfPadX, halfPadX + 1.3];
+        ridgeXs.forEach(function (rx, idx) {
+          const furrow = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.14, 15), mats.furrow);
+          furrow.position.set(rx, 0.07, 0);
+          furrow.receiveShadow = true;
+          caneGroup.add(furrow);
+
+          for (let z = -6.6; z <= 6.6; z += 1.1) {
+            addCaneClump(rx, z, idx * 13 + Math.round(z + 10));
+          }
+        });
+
+        // North & South sugarcane clumps (leaving front pathway slightly open to view)
+        const northZs = [-halfPadZ, -halfPadZ - 1.3];
+        northZs.forEach(function (rz, idx) {
+          const furrow = new THREE.Mesh(new THREE.BoxGeometry(padW + 0.4, 0.14, 0.55), mats.furrow);
+          furrow.position.set(0, 0.07, rz);
+          caneGroup.add(furrow);
+          for (let x = -padW * 0.45; x <= padW * 0.45; x += 1.15) {
+            addCaneClump(x, rz, idx * 29 + Math.round(x + 10));
+          }
+        });
+      }
+
+      // --- Build Complete 3D Solar Structure ---
+      function buildStructure() {
+        clearGroup(structureGroup);
+        activePins = [];
+
+        const preset = PRESETS[state.mode];
+        const rad = THREE.MathUtils.degToRad(state.tiltDeg);
+        const sinT = Math.sin(rad);
+        const cosT = Math.cos(rad);
+
+        // Panel transparent toggle
+        mats.panelFace.transparent = state.xrayPanel;
+        mats.panelFace.opacity = state.xrayPanel ? 0.30 : 1.0;
+        mats.panelFace.depthWrite = !state.xrayPanel;
+        mats.panelFace.needsUpdate = true;
+
+        mats.panelBack.transparent = state.xrayPanel;
+        mats.panelBack.opacity = state.xrayPanel ? 0.25 : 1.0;
+        mats.panelBack.depthWrite = !state.xrayPanel;
+        mats.panelBack.needsUpdate = true;
+
+        // Soil transparency for X-Ray footing inspection
+        mats.soil.transparent = state.showFooting;
+        mats.soil.opacity = state.showFooting ? 0.28 : 1.0;
+        mats.soil.depthWrite = !state.showFooting;
+        mats.soil.needsUpdate = true;
+
+        mats.gravel.transparent = state.showFooting;
+        mats.gravel.opacity = state.showFooting ? 0.28 : 1.0;
+        mats.gravel.depthWrite = !state.showFooting;
+        mats.gravel.needsUpdate = true;
+
+        // Array overall dimensions
+        const arrayW = preset.cols * PANEL_W + (preset.cols - 1) * GAP_MID;
+        const railLen = arrayW + 0.12; // ~6 cm overhang each end
+        const slopeLen = preset.rows === 2
+          ? (2 * PANEL_L + GAP_CLEAN)
+          : PANEL_L;
+
+        // Right-handed orthonormal basis for tilted roof plane:
+        // xAxis = East (+X), nAxis = Skyward normal, zSlope = Down-slope toward South (+Z)
+        const xAxis = new THREE.Vector3(1, 0, 0);
+        const nAxis = new THREE.Vector3(0, cosT, sinT);
+        const zSlope = new THREE.Vector3(0, -sinT, cosT);
+        const roofBasis = new THREE.Matrix4().makeBasis(xAxis, nAxis, zSlope);
+
+        const railH = 0.045;
+        const dPanelBot = preset.rafterH + preset.purlinH + railH;
+
+        // Compute Y0 (rafter bottom at x=0, z=0) so front panel bottom edge = state.frontHeight
+        const Y0 = state.frontHeight + (slopeLen * 0.5) * sinT - dPanelBot * cosT;
+
+        function roofPoint(u, n, v) {
+          return new THREE.Vector3(0, Y0, 0)
+            .addScaledVector(xAxis, u)
+            .addScaledVector(nAxis, n)
+            .addScaledVector(zSlope, v);
+        }
+
+        // Update back edge height readout
+        const backEdgePos = roofPoint(0, dPanelBot + PANEL_T, -slopeLen * 0.5);
+        backHeightLbl.textContent = 'ขอบหลังสูง: ~' + backEdgePos.y.toFixed(2) + ' ม.';
+        kpiFootprint.textContent = railLen.toFixed(2) + ' × ' + slopeLen.toFixed(2) + ' ม.';
+        kpiWeight.textContent = '~' + preset.weightKg + ' กก.';
+
+        // Column X & Z coordinates
+        const colXs = preset.colCountX === 3
+          ? [-preset.spanX * 0.5, 0, preset.spanX * 0.5]
+          : [-preset.spanX * 0.5, preset.spanX * 0.5];
+        const colZs = [-preset.spanZ * 0.5, preset.spanZ * 0.5]; // North (back), South (front)
+
+        const pedestalTopY = 0.30; // +30 cm concrete pedestal above ground
+        const basePlateT = 0.012;
+        const colBotY = pedestalTopY + basePlateT;
+
+        // 1. Columns, Pedestals, Underground Footings & Safety Stripes
+        const colTopMap = {};
+
+        colZs.forEach(function (zCol, zIdx) {
+          const vAtCol = zCol / cosT;
+          const yRafterBotAtCol = Y0 - vAtCol * sinT;
+          // For single_1x6 rafters sit directly on columns; for 2x3 main beam sits under rafters
+          const hasMainBeam = preset.rows === 2;
+          const yColTop = hasMainBeam ? (yRafterBotAtCol - preset.beamH) : yRafterBotAtCol;
+          const colLen = Math.max(0.2, yColTop - colBotY);
+
+          colXs.forEach(function (xCol, xIdx) {
+            const key = zIdx + '_' + xIdx;
+            colTopMap[key] = new THREE.Vector3(xCol, yColTop, zCol);
+
+            // Underground spread footing (0.60x0.60 or 0.50x0.50)
+            const footSlabH = 0.24;
+            addBoxWithEdges(
+              structureGroup,
+              preset.footingW,
+              footSlabH,
+              preset.footingW,
+              mats.concrete,
+              new THREE.Vector3(xCol, -preset.footingD + footSlabH * 0.5, zCol),
+              null,
+              false
+            );
+
+            // Concrete pedestal shaft from footing slab up to +0.30m above ground
+            const pedShaftBot = -preset.footingD + footSlabH;
+            const pedShaftLen = pedestalTopY - pedShaftBot;
+            addBoxWithEdges(
+              structureGroup,
+              0.25,
+              pedShaftLen,
+              0.25,
+              mats.concrete,
+              new THREE.Vector3(xCol, pedShaftBot + pedShaftLen * 0.5, zCol),
+              null,
+              true
+            );
+
+            // 12mm Steel Base Plate + 4 J-Bolt M16 nuts
+            addBoxWithEdges(
+              structureGroup,
+              0.20,
+              basePlateT,
+              0.20,
+              mats.basePlate,
+              new THREE.Vector3(xCol, pedestalTopY + basePlateT * 0.5, zCol),
+              null,
+              false
+            );
+
+            const boltOffsets = [-0.07, 0.07];
+            boltOffsets.forEach(function (bx) {
+              boltOffsets.forEach(function (bz) {
+                const bolt = new THREE.Mesh(
+                  new THREE.CylinderGeometry(0.012, 0.012, 0.04, 8),
+                  mats.aluFrame
+                );
+                bolt.position.set(xCol + bx, pedestalTopY + 0.02, zCol + bz);
+                structureGroup.add(bolt);
+              });
+            });
+
+            // Main Galvanized Column (4"x4")
+            addBoxWithEdges(
+              structureGroup,
+              preset.colSize,
+              colLen,
+              preset.colSize,
+              mats.galvSteel,
+              new THREE.Vector3(xCol, colBotY + colLen * 0.5, zCol),
+              null,
+              true
+            );
+
+            // Red-White Reflective Safety Sleeve on lower column (visibility for tractors)
+            const sleeveH = Math.min(0.75, colLen * 0.65);
+            const sleeve = new THREE.Mesh(
+              new THREE.BoxGeometry(preset.colSize + 0.006, sleeveH, preset.colSize + 0.006),
+              mats.stripe
+            );
+            sleeve.position.set(xCol, colBotY + 0.08 + sleeveH * 0.5, zCol);
+            structureGroup.add(sleeve);
+          });
+
+          // 2. Main Beams (อะเส East-West) for 2x3 modes
+          if (hasMainBeam) {
+            const beamLen = railLen - 0.15;
+            addBoxWithEdges(
+              structureGroup,
+              beamLen,
+              preset.beamH,
+              preset.beamW,
+              mats.beamSteel,
+              new THREE.Vector3(0, yColTop + preset.beamH * 0.5, zCol),
+              null,
+              true
+            );
+
+            // Knee Braces (ค้ำยันหูช้าง 45°) along East-West under main beam
+            const arm = preset.kneeArm;
+            colXs.forEach(function (xCol) {
+              if (yColTop - arm > colBotY + 0.15) {
+                // Inward brace
+                const dirIn = xCol < 0 ? 1 : -1;
+                addBeamBetweenPoints(
+                  structureGroup,
+                  new THREE.Vector3(xCol, yColTop - arm, zCol),
+                  new THREE.Vector3(xCol + dirIn * arm, yColTop + preset.beamH * 0.3, zCol),
+                  0.045,
+                  0.065,
+                  mats.braceSteel
+                );
+              }
+            });
+          }
+        });
+
+        // Knee Braces along North-South (connecting columns up to outer rafters)
+        const armZ = preset.kneeArm;
+        colZs.forEach(function (zCol, zIdx) {
+          const dirZ = zCol > 0 ? -1 : 1; // Inward toward center
+          colXs.forEach(function (xCol, xIdx) {
+            const topPt = colTopMap[zIdx + '_' + xIdx];
+            if (topPt.y - armZ > colBotY + 0.15) {
+              const targetZ = zCol + dirZ * armZ;
+              const vTarget = targetZ / cosT;
+              const targetY = Y0 - vTarget * sinT;
+              addBeamBetweenPoints(
+                structureGroup,
+                new THREE.Vector3(xCol, topPt.y - armZ, zCol),
+                new THREE.Vector3(xCol, targetY, targetZ),
+                0.045,
+                0.065,
+                mats.braceSteel
+              );
+            }
+          });
+        });
+
+        // Additional rear X-bracing for 1x6 single-row wind stability
+        if (state.mode === 'single_1x6') {
+          const pBackL = colTopMap['0_0'].clone().setY(colBotY + 0.15);
+          const pBackM = colTopMap['0_1'].clone().setY(colTopMap['0_1'].y - 0.12);
+          const pBackR = colTopMap['0_2'].clone().setY(colBotY + 0.15);
+          addBeamBetweenPoints(structureGroup, pBackL, pBackM, 0.045, 0.045, mats.braceSteel);
+          addBeamBetweenPoints(structureGroup, pBackR, pBackM, 0.045, 0.045, mats.braceSteel);
+        }
+
+        // 3. Rafters (จันทันเอียง 4"x2")
+        const rafterLen = slopeLen + 0.10;
+        let rafterXs = [];
+        if (state.mode === 'single_1x6') {
+          rafterXs = colXs.slice();
+        } else {
+          // Every ~0.95 - 1.00 m across width, always aligning over main columns too
+          rafterXs = [-1.90, -preset.spanX * 0.5, -0.50, 0.50, preset.spanX * 0.5, 1.90];
+        }
+
+        rafterXs.forEach(function (rx) {
+          addBoxWithEdges(
+            structureGroup,
+            preset.rafterW,
+            preset.rafterH,
+            rafterLen,
+            mats.galvSteel,
+            roofPoint(rx, preset.rafterH * 0.5, 0),
+            roofBasis,
+            true
+          );
+        });
+
+        // 4. Purlins (แปรับราง) & AL6005-T5 Solar Rails at exact 50cm Clamping Zone!
+        const rowCentersV = preset.rows === 2
+          ? [-(PANEL_L * 0.5 + GAP_CLEAN * 0.5), +(PANEL_L * 0.5 + GAP_CLEAN * 0.5)]
+          : [0];
+
+        const railOffsetFromPanelCenter = PANEL_L * 0.5 - CLAMP_INSET; // 1.19 - 0.50 = 0.69 m
+        const railVs = [];
+        rowCentersV.forEach(function (rv) {
+          railVs.push(rv - railOffsetFromPanelCenter);
+          railVs.push(rv + railOffsetFromPanelCenter);
+        });
+
+        railVs.forEach(function (rv) {
+          // Steel Purlin (แปเหล็กกล่อง 3"x1.5" / แปตัว C)
+          addBoxWithEdges(
+            structureGroup,
+            railLen,
+            preset.purlinH,
+            preset.purlinW,
+            mats.purlinSteel,
+            roofPoint(0, preset.rafterH + preset.purlinH * 0.5, rv),
+            roofBasis,
+            true
+          );
+
+          // L-Feet Brackets on purlin
+          rafterXs.forEach(function (rx) {
+            addBoxWithEdges(
+              structureGroup,
+              0.04,
+              0.04,
+              0.05,
+              mats.aluFrame,
+              roofPoint(rx, preset.rafterH + preset.purlinH + 0.015, rv),
+              roofBasis,
+              false
+            );
+          });
+
+          // Aluminum Solar Rail AL6005-T5
+          addBoxWithEdges(
+            structureGroup,
+            railLen,
+            railH - 0.012,
+            0.042,
+            mats.aluRail,
+            roofPoint(0, preset.rafterH + preset.purlinH + railH - 0.016, rv),
+            roofBasis,
+            true
+          );
+        });
+
+        // 5. Solar Panels (650W x 6) + SUS304 Mid & End Clamps
+        const startU = -arrayW * 0.5 + PANEL_W * 0.5;
+        const panelMaterials = [
+          mats.aluFrame, // +X frame
+          mats.aluFrame, // -X frame
+          mats.panelFace, // +Y top solar glass
+          mats.panelBack, // -Y backsheet
+          mats.aluFrame, // +Z frame
+          mats.aluFrame  // -Z frame
+        ];
+
+        rowCentersV.forEach(function (rv) {
+          for (let c = 0; c < preset.cols; c++) {
+            const pu = startU + c * (PANEL_W + GAP_MID);
+            const panelGeom = new THREE.BoxGeometry(PANEL_W, PANEL_T, PANEL_L);
+            const panelMesh = new THREE.Mesh(panelGeom, panelMaterials);
+            panelMesh.quaternion.setFromRotationMatrix(roofBasis);
+            panelMesh.position.copy(roofPoint(pu, dPanelBot + PANEL_T * 0.5, rv));
+            panelMesh.castShadow = !state.xrayPanel;
+            panelMesh.receiveShadow = true;
+
+            const frameEdges = new THREE.LineSegments(
+              new THREE.EdgesGeometry(panelGeom),
+              mats.edgeLine
+            );
+            panelMesh.add(frameEdges);
+            structureGroup.add(panelMesh);
+          }
+
+          // Mid Clamps & End Clamps along both rails of this row
+          [rv - railOffsetFromPanelCenter, rv + railOffsetFromPanelCenter].forEach(function (clampV) {
+            for (let c = 0; c <= preset.cols; c++) {
+              const cu = c === 0
+                ? (-arrayW * 0.5 - 0.015)
+                : (c === preset.cols ? (arrayW * 0.5 + 0.015) : (-arrayW * 0.5 + c * PANEL_W + (c - 0.5) * GAP_MID));
+              addBoxWithEdges(
+                structureGroup,
+                0.025,
+                0.042,
+                0.045,
+                mats.basePlate,
+                roofPoint(cu, dPanelBot + PANEL_T * 0.55, clampV),
+                roofBasis,
+                false
+              );
+            }
+          });
+        });
+
+        // 6. Borewell Pump Head, Control Cabinet (SPD) & Copper Grounding Rod
+        if (preset.hasBorewell) {
+          // Borewell concrete ring + blue discharge pipe under canopy shade
+          const wellRing = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.32, 0.22, 20),
+            mats.concrete
+          );
+          wellRing.position.set(-0.35, 0.11, 0.15);
+          wellRing.castShadow = true;
+          structureGroup.add(wellRing);
+
+          const wellPipe = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.055, 0.055, 0.65, 12),
+            mats.waterPipe
+          );
+          wellPipe.position.set(-0.35, 0.45, 0.15);
+          structureGroup.add(wellPipe);
+
+          const pipeHoriz = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.045, 0.045, 1.4, 12),
+            mats.waterPipe
+          );
+          pipeHoriz.rotation.z = Math.PI / 2;
+          pipeHoriz.position.set(-1.05, 0.72, 0.15);
+          structureGroup.add(pipeHoriz);
+
+          // Control Box + Inverter + SPD mounted on rear-right column in shade
+          const cabColX = preset.spanX * 0.5;
+          const cabColZ = -preset.spanZ * 0.5;
+          addBoxWithEdges(
+            structureGroup,
+            0.48,
+            0.62,
+            0.24,
+            mats.cabinet,
+            new THREE.Vector3(cabColX - 0.32, 1.48, cabColZ + 0.08),
+            null,
+            true
+          );
+        }
+
+        // Copper Grounding Rod (2.40 m) at North-East corner
+        const gRodX = colXs[colXs.length - 1] + 0.55;
+        const gRodZ = colZs[0] - 0.25;
+        const groundRod = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.014, 0.014, 1.85, 8),
+          mats.copper
+        );
+        groundRod.position.set(gRodX, -0.78, gRodZ);
+        structureGroup.add(groundRod);
+
+        // Earthing wire connecting column to ground rod
+        addBeamBetweenPoints(
+          structureGroup,
+          new THREE.Vector3(colXs[colXs.length - 1], 0.36, colZs[0]),
+          new THREE.Vector3(gRodX, 0.12, gRodZ),
+          0.015,
+          0.015,
+          mats.earthWire
+        );
+
+        // 7. Architectural Human Scale Reference (Height 1.70 m)
+        const humanGroup = new THREE.Group();
+        const humanX = preset.hasBorewell ? 0.65 : (arrayW * 0.5 + 0.85);
+        const humanZ = preset.hasBorewell ? 0.55 : 1.20;
+        humanGroup.position.set(humanX, 0, humanZ);
+
+        const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.82, 12), mats.human);
+        legs.position.y = 0.41;
+        legs.castShadow = true;
+        humanGroup.add(legs);
+
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.58, 12), mats.human);
+        torso.position.y = 1.11;
+        torso.castShadow = true;
+        humanGroup.add(torso);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 14), mats.human);
+        head.position.y = 1.56;
+        head.castShadow = true;
+        humanGroup.add(head);
+
+        structureGroup.add(humanGroup);
+
+        // 8. Register 3D Pin Callouts
+        activePins.push({
+          pos: roofPoint(0, dPanelBot + PANEL_T + 0.15, 0),
+          html: '<strong>650W × 6 แผง (3.9 kWp)</strong> เอียง ' + state.tiltDeg + '° ทิศใต้'
+        });
+
+        activePins.push({
+          pos: roofPoint(-arrayW * 0.5, dPanelBot + 0.08, rowCentersV[rowCentersV.length - 1] + railOffsetFromPanelCenter),
+          html: 'ระยะจับยึด <strong>50 ซม.</strong> จากขอบสั้น (Clamping Zone)'
+        });
+
+        const frontRightColTop = colTopMap['1_' + (colXs.length - 1)];
+        activePins.push({
+          pos: new THREE.Vector3(frontRightColTop.x, frontRightColTop.y - preset.kneeArm * 0.55, frontRightColTop.z),
+          html: preset.rows === 2
+            ? '<strong>ค้ำยันหูช้าง 45°</strong> กันลมบิดกลางทุ่ง'
+            : '<strong>เสา 4"×4"</strong> + ค้ำยันกันโยก'
+        });
+
+        activePins.push({
+          pos: new THREE.Vector3(-arrayW * 0.32, state.frontHeight, slopeLen * 0.5 * cosT),
+          html: 'ความสูงขอบหน้า <strong>' + state.frontHeight.toFixed(2) + ' ม.</strong>'
+        });
+
+        activePins.push({
+          pos: new THREE.Vector3(colXs[0], 0.25, colZs[1]),
+          html: 'ตอม่อสูงพ้นดิน <strong>30 ซม.</strong> + J-Bolt M16'
+        });
+
+        if (state.showFooting) {
+          activePins.push({
+            pos: new THREE.Vector3(colXs[0], -preset.footingD, colZs[1]),
+            html: 'ฐานแผ่ <strong>' + preset.footingW.toFixed(2) + '×' + preset.footingW.toFixed(2) + ' ม.</strong> ลึก ' + preset.footingD.toFixed(2) + ' ม.',
+            cls: 'warn'
+          });
+          activePins.push({
+            pos: new THREE.Vector3(gRodX, -0.75, gRodZ),
+            html: '<strong>แท่งกราวด์ทองแดง</strong> กันฟ้าผ่า',
+            cls: 'warn'
+          });
+        }
+
+        if (state.showCane) {
+          const halfPadX = preset.spanX * 0.5 + 3.05;
+          activePins.push({
+            pos: new THREE.Vector3(halfPadX, 3.35, -1.1),
+            html: 'ต้นอ้อยโตเต็มวัย <strong>~3.30 ม.</strong>',
+            cls: 'warn'
+          });
+        }
+
+        if (preset.hasBorewell) {
+          activePins.push({
+            pos: new THREE.Vector3(-0.35, 0.85, 0.15),
+            html: 'ปากบ่อบาดาล &amp; ตู้คอนโทรลในร่มเงา'
+          });
+        }
+
+        buildSugarcaneField(preset);
+        rebuildLabelElements();
+        updateShadingAlert();
+      }
+
+      // --- 3D HTML Labels Projection ---
+      let labelDomNodes = [];
+
+      function rebuildLabelElements() {
+        labelsLayer.innerHTML = '';
+        labelDomNodes = [];
+        if (!state.showLabels) return;
+
+        activePins.forEach(function (pin) {
+          const el = document.createElement('div');
+          el.className = 'pin-label' + (pin.cls ? ' ' + pin.cls : '');
+          el.innerHTML = pin.html;
+          labelsLayer.appendChild(el);
+          labelDomNodes.push({ el: el, pos: pin.pos });
+        });
+      }
+
+      const tempProj = new THREE.Vector3();
+      function updateLabelsScreenPos() {
+        if (!state.showLabels || labelDomNodes.length === 0) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+
+        labelDomNodes.forEach(function (item) {
+          tempProj.copy(item.pos).project(camera);
+          if (tempProj.z > 1 || tempProj.z < -1) {
+            item.el.style.opacity = '0';
+            return;
+          }
+          const sx = (tempProj.x * 0.5 + 0.5) * w;
+          const sy = (-tempProj.y * 0.5 + 0.5) * h;
+          if (sx < 20 || sx > w - 20 || sy < 20 || sy > h - 20) {
+            item.el.style.opacity = '0';
+          } else {
+            item.el.style.opacity = '1';
+            item.el.style.left = sx.toFixed(1) + 'px';
+            item.el.style.top = sy.toFixed(1) + 'px';
+          }
+        });
+      }
+
+      function updateShadingAlert() {
+        const lowAndCane = state.showCane && state.frontHeight < 2.20;
+        shadingAlert.classList.toggle('visible', lowAndCane);
+      }
+
+      // --- UI Controls & Event Wiring ---
+      function applyPresetUI(modeKey) {
+        state.mode = modeKey;
+        const preset = PRESETS[modeKey];
+        state.frontHeight = preset.defaultH;
+
+        sliderHeight.min = preset.minH.toFixed(2);
+        sliderHeight.max = preset.maxH.toFixed(2);
+        sliderHeight.value = preset.defaultH.toFixed(2);
+        minHeightLbl.textContent = preset.minH.toFixed(2) + ' ม.';
+        maxHeightLbl.textContent = preset.maxH.toFixed(2) + ' ม.';
+        valHeight.textContent = state.frontHeight.toFixed(2) + ' ม.';
+
+        // Update Spec Table
+        document.getElementById('spec-layout').textContent = preset.specs.layout;
+        document.getElementById('spec-footing').textContent = preset.specs.footing;
+        document.getElementById('spec-col').textContent = preset.specs.col;
+        document.getElementById('spec-brace').textContent = preset.specs.brace;
+        document.getElementById('spec-beam').textContent = preset.specs.beam;
+        document.getElementById('spec-purlin').textContent = preset.specs.purlin;
+
+        // Adjust camera gently to fit structure
+        camCtrl.goalTarget.set(0, preset.defaultH * 0.65, 0);
+        camCtrl.goalRadius = modeKey === 'single_1x6' ? 13.2 : 11.4;
+
+        buildStructure();
+      }
+
+      document.querySelectorAll('.mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.mode-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          applyPresetUI(btn.getAttribute('data-mode'));
+        });
+      });
+
+      sliderHeight.addEventListener('input', function () {
+        state.frontHeight = parseFloat(sliderHeight.value);
+        valHeight.textContent = state.frontHeight.toFixed(2) + ' ม.';
+        buildStructure();
+      });
+
+      sliderTilt.addEventListener('input', function () {
+        state.tiltDeg = parseInt(sliderTilt.value, 10);
+        valTilt.textContent = state.tiltDeg + '°';
+        buildStructure();
+      });
+
+      sliderSun.addEventListener('input', function () {
+        state.sunHour = parseFloat(sliderSun.value);
+        const hh = Math.floor(state.sunHour);
+        const mm = (state.sunHour % 1) >= 0.5 ? '30' : '00';
+        valSun.textContent = (hh < 10 ? '0' + hh : hh) + ':' + mm + ' น.';
+        updateSunPosition();
+      });
+
+      document.getElementById('chk-xray-panel').addEventListener('change', function (e) {
+        state.xrayPanel = e.target.checked;
+        buildStructure();
+      });
+
+      document.getElementById('chk-cane').addEventListener('change', function (e) {
+        state.showCane = e.target.checked;
+        buildStructure();
+      });
+
+      document.getElementById('chk-footing').addEventListener('change', function (e) {
+        state.showFooting = e.target.checked;
+        if (state.showFooting) {
+          camCtrl.goalTarget.set(0, 0.3, 0);
+          camCtrl.goalPhi = 1.38;
+        }
+        buildStructure();
+      });
+
+      document.getElementById('chk-labels').addEventListener('change', function (e) {
+        state.showLabels = e.target.checked;
+        rebuildLabelElements();
+      });
+
+      // Camera Preset Buttons
+      function clearActiveCamBtn() {
+        document.querySelectorAll('.cam-btn').forEach(function (b) { b.classList.remove('active'); });
+      }
+
+      document.querySelectorAll('.cam-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          clearActiveCamBtn();
+          btn.classList.add('active');
+          const view = btn.getAttribute('data-cam');
+          const midY = state.frontHeight * 0.65;
+
+          if (view === 'iso') {
+            camCtrl.goalTheta = 0.68;
+            camCtrl.goalPhi = 1.12;
+            camCtrl.goalRadius = state.mode === 'single_1x6' ? 13.2 : 11.4;
+            camCtrl.goalTarget.set(0, midY, 0);
+          } else if (view === 'front') {
+            camCtrl.goalTheta = 0.0;
+            camCtrl.goalPhi = 1.32;
+            camCtrl.goalRadius = state.mode === 'single_1x6' ? 12.8 : 10.2;
+            camCtrl.goalTarget.set(0, midY, 0);
+          } else if (view === 'side') {
+            camCtrl.goalTheta = Math.PI * 0.5;
+            camCtrl.goalPhi = 1.30;
+            camCtrl.goalRadius = 10.2;
+            camCtrl.goalTarget.set(0, midY, 0);
+          } else if (view === 'top') {
+            camCtrl.goalTheta = 0.0;
+            camCtrl.goalPhi = 0.14;
+            camCtrl.goalRadius = 13.8;
+            camCtrl.goalTarget.set(0, 0.5, 0);
+          } else if (view === 'under') {
+            camCtrl.goalTheta = 0.52;
+            camCtrl.goalPhi = 1.44;
+            camCtrl.goalRadius = 5.6;
+            camCtrl.goalTarget.set(0.4, Math.max(0.9, state.frontHeight * 0.72), 0.3);
+          }
+        });
+      });
+
+      // Resize Handler
+      function handleResize() {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w === 0 || h === 0) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+
+      window.addEventListener('resize', handleResize);
+
+      // Initialize Scene
+      handleResize();
+      updateSunPosition();
+      applyPresetUI('canopy_2x3');
+
+      // Animation Loop
+      function animate() {
+        requestAnimationFrame(animate);
+        updateCameraTransform();
+        renderer.render(scene, camera);
+        updateLabelsScreenPos();
+      }
+      animate();
+    })();
+  </script>
+</body>
+</html>
